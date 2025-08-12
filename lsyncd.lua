@@ -6207,6 +6207,11 @@ function runner.getAlarm
 	)
 		if a == nil then error( 'got nil alarm' ) end
 
+		if (type(a) == "boolean")
+		then
+			return
+		end
+
 		if (type(alarm) == "boolean" and alarm == true) or not a
 		then
 			-- 'alarm' is already immediate or
