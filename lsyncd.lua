@@ -57,11 +57,12 @@ readdir   = lsyncd.readdir
 ---@diagnostic disable-next-line: lowercase-global
 function dump(tbl, indent)
 	if not indent then indent = 0 end
-	for k, v in pairs(tbl) do
-	  if type(k) ~= "string" then
-	  	k = tostring(k)
+  for k, v in pairs(tbl) do
+	  local kstr = k
+	  if type(kstr) ~= "string" then
+	  	kstr = tostring(kstr)
 	  end
-	  local formatting = string.rep("  ", indent) .. k .. ": "
+	  local formatting = string.rep("  ", indent) .. kstr .. ": "
 	  if type(v) == "table" then
 		print(formatting)
 		if indent > 3 then
@@ -2970,13 +2971,11 @@ local Sync = ( function
 					error( 'unknown result of combine()' )
 				end
 
-				recurse( )
+			recurse( )
 
-				return
-			end
-
-			il = il - 1
+			return
 		end
+	end
 
 		if nd.path2
 		then
@@ -4705,24 +4704,24 @@ local function splitQuotedString
     (
         text
     )
-    local spat, epat, buf, quoted = [=[^(['"])]=], [=[(['"])$]=], nil, nil
-    local rv = {}
-    for str in text:gmatch("%S+") do
-        local squoted = str:match(spat)
-        local equoted = str:match(epat)
-        local escaped = str:match([=[(\*)['"]$]=])
-        if squoted and not quoted and not equoted then
-            buf, quoted = str, squoted
-        elseif buf and equoted == quoted and #escaped % 2 == 0 then
-            str, buf, quoted = buf .. ' ' .. str, nil, nil
-        elseif buf then
-            buf = buf .. ' ' .. str
+        local spat, epat, buf, quoted = [=[^(['"])]=], [=[(['"])$]=], nil, nil
+        local rv = {}
+        for str in text:gmatch("%S+") do
+            local squoted = str:match(spat)
+            local equoted = str:match(epat)
+            local escaped = str:match([=[(\*)['"]$]=])
+            if squoted and not quoted and not equoted then
+                buf, quoted = str, squoted
+            elseif buf and equoted == quoted and #escaped % 2 == 0 then
+                local combined = buf .. ' ' .. str
+                buf, quoted = nil, nil
+                table.insert(rv, (combined:gsub(spat,""):gsub(epat,"")))
+            elseif buf then
+                buf = buf .. ' ' .. str
+            else
+                table.insert(rv, (str:gsub(spat,""):gsub(epat,"")))
+            end
         end
-        if not buf
-        then
-            table.insert(rv, (str:gsub(spat,""):gsub(epat,"")))
-        end
-    end
     if buf
     then
         print("Missing matching quote for "..buf)
